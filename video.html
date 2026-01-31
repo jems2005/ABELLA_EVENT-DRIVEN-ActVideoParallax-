@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>MyTube Player</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        /*this is the global*/
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            font-family: Roboto, Arial, sans-serif;
+            background: #f9f9f9;
+            color: #0f0f0f;
+        }
+        /* hero parallax*/
+        
+        .hero {
+            height: 260px;
+            background-image: url("videoImg/rick-and-morty-3840x2160-9363.jpg");
+            background-attachment: fixed;
+            background-position: center;
+            background-size: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+        }
+        
+        .hero h1 {
+            position: relative;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        /* main layout*/
+        
+        .container {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .main {
+            flex: 1;
+        }
+        /* video card*/
+        
+        .video-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        video {
+            width: 100%;
+            border-radius: 10px;
+            background: black;
+        }
+        
+        .video-info {
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        
+        #volumeDisplay {
+            font-weight: normal;
+            color: #606060;
+        }
+        /* button*/
+        
+        .toggle-btn {
+            margin-bottom: 15px;
+            padding: 8px 16px;
+            border: none;
+            background: #ff0000;
+            color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .toggle-btn:hover {
+            background: #cc0000;
+        }
+        /* sidebar*/
+        
+        .sidebar {
+            width: 260px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: none;
+            height: fit-content;
+        }
+        
+        .sidebar h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        .suggested {
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .suggested:hover {
+            background: #f1f1f1;
+        }
+        /* event log*/
+        
+        .event-log {
+            margin-top: 20px;
+            background: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            height: 160px;
+            overflow-y: auto;
+            font-size: 13px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .event-log strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HERO SECTION -->
+    <div class="hero">
+        <h1>MyTube Player</h1>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="container">
+
+        <!-- MAIN VIDEO AREA -->
+        <div class="main">
+
+            <button class="toggle-btn" onclick="toggleSidebar()">
+                Toggle Suggested Videos
+            </button>
+
+            <div class="video-card">
+                <video id="myVideo" controls>
+                    <source src="videoImg/564448430_24641323738884165_418473457228235073_n.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+
+                <div class="video-info">
+                    <div id="status">Status: Waiting</div>
+                    <div id="volumeDisplay">Volume: 100%</div>
+                </div>
+            </div>
+
+            <!-- EVENT LOG -->
+            <div class="event-log" id="eventLog">
+                <strong>Event Log</strong>
+            </div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <h3>Suggested Videos</h3>
+            <div class="suggested">🎬 Travel Vlog</div>
+            <div class="suggested">🎧 Chill Music</div>
+            <div class="suggested">📺 Tech Review</div>
+            <div class="suggested">🎮 Gaming Clips</div>
+        </div>
+
+    </div>
+
+    <script>
+        const myVideo = document.getElementById("myVideo");
+        const statusText = document.getElementById("status");
+        const volumeDisplay = document.getElementById("volumeDisplay");
+        const eventLog = document.getElementById("eventLog");
+        const sidebar = document.getElementById("sidebar");
+
+        function logEvent(message) {
+            eventLog.innerHTML += message + "<br>";
+            eventLog.scrollTop = eventLog.scrollHeight;
+        }
+
+        function toggleSidebar() {
+            sidebar.style.display =
+                sidebar.style.display === "block" ? "none" : "block";
+        }
+
+        myVideo.addEventListener("play", () => {
+            statusText.textContent = "Status: Playing";
+            logEvent("PLAY event fired");
+        });
+
+        myVideo.addEventListener("pause", () => {
+            statusText.textContent = "Status: Paused";
+            logEvent("PAUSE event fired");
+        });
+
+        myVideo.addEventListener("ended", () => {
+            statusText.textContent = "Status: Ended";
+            logEvent("ENDED event fired");
+        });
+
+        myVideo.addEventListener("volumechange", () => {
+            const volumePercent = Math.round(myVideo.volume * 100);
+            volumeDisplay.textContent = "Volume: " + volumePercent + "%";
+            logEvent("VOLUME CHANGE event fired: " + volumePercent + "%");
+        });
+    </script>
+
+</body>
+
+</html>
